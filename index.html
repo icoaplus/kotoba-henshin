@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#fff7e8">
+  <title>ことばへんしん</title>
+  <style>
+    :root {
+      --ink:#3e392f; --paper:#fffdf8; --cream:#fff7e8; --orange:#f28b3c;
+      --yellow:#ffd76b; --green:#68b987; --blue:#68aeda; --pink:#ee8fa2;
+      --line:#dfd4c1; --shadow:0 7px 0 rgba(99,75,42,.13);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--cream);color:var(--ink)}
+    body{font-family:"BIZ UDPGothic","UD デジタル 教科書体 N-R","Noto Sans JP",sans-serif;touch-action:manipulation}
+    button{font:inherit;color:inherit;border:0;cursor:pointer}
+    button:focus-visible{outline:4px solid #206eb7;outline-offset:3px}
+    .app{height:100dvh;min-height:520px;display:flex;flex-direction:column;padding:clamp(10px,2vw,22px);padding-top:max(clamp(10px,2vw,22px),env(safe-area-inset-top));padding-bottom:max(clamp(10px,2vw,22px),env(safe-area-inset-bottom));position:relative}
+    .blob{position:absolute;border-radius:50%;filter:blur(.2px);opacity:.45;pointer-events:none}
+    .b1{width:180px;height:180px;background:#ffd993;top:-75px;left:-50px}.b2{width:150px;height:150px;background:#bde5d0;right:-55px;bottom:-55px}
+    .screen{display:none;height:100%;position:relative;z-index:1}.screen.active{display:flex}
+    #home{flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,30px)}
+    .brand{display:flex;align-items:center;gap:14px;text-align:left}
+    .brand-mark{width:clamp(66px,8vw,92px);aspect-ratio:1;border-radius:28px;background:var(--orange);display:grid;place-items:center;color:white;font-size:clamp(36px,5vw,58px);font-weight:900;transform:rotate(-4deg);box-shadow:var(--shadow)}
+    h1{font-size:clamp(34px,5vw,64px);margin:0;letter-spacing:.08em;line-height:1}
+    .subtitle{margin:9px 0 0;font-size:clamp(16px,2vw,22px);color:#776d5e;font-weight:700;letter-spacing:.06em}
+    .menu{display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));gap:clamp(14px,2.3vw,28px);width:min(1060px,95vw)}
+    .mode-card{position:relative;min-height:clamp(210px,33vh,300px);border-radius:30px;background:var(--paper);border:3px solid var(--line);box-shadow:var(--shadow);padding:22px 14px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:.15s transform,.15s box-shadow}
+    .mode-card:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(99,75,42,.13)}
+    .mode-card[data-mode="remove"]{border-color:#f4b47f}.mode-card[data-mode="reverse"]{border-color:#91c9ea}.mode-card[data-mode="shuffle"]{border-color:#92d2a9}
+    .mode-icon{font-size:clamp(48px,7vw,78px);line-height:1}.mode-title{font-size:clamp(24px,3vw,35px);font-weight:900}.mode-note{font-size:clamp(14px,1.6vw,18px);font-weight:700;color:#776d5e}.count{position:absolute;top:13px;right:14px;padding:6px 10px;border-radius:999px;background:#f4efe5;font-size:14px;font-weight:800}
+    .records-open{height:58px;padding:0 28px;border-radius:19px;background:#776d5e;color:#fff;font-size:20px;font-weight:900;box-shadow:0 5px 0 #554e44}
+    .records-open:active{transform:translateY(4px);box-shadow:0 1px 0 #554e44}
+    .learner-bar{display:flex;align-items:center;justify-content:center;gap:12px;width:min(620px,92vw);padding:13px 18px;border:2px solid var(--line);border-radius:22px;background:rgba(255,253,248,.94);box-shadow:0 4px 0 rgba(99,75,42,.1)}
+    .learner-bar label{font-size:19px;font-weight:900;white-space:nowrap}.learner-bar input{min-width:0;flex:1;height:48px;border:2px solid #cfc2ad;border-radius:15px;background:#fff;padding:0 15px;font:inherit;font-size:20px;font-weight:800}.learner-bar input:focus{outline:4px solid rgba(104,174,218,.28);border-color:var(--blue)}
+    .learner-note{font-size:14px;font-weight:800;color:#7d7263;white-space:nowrap}
+    .play{flex-direction:column;gap:10px}
+    .topbar{height:66px;display:grid;grid-template-columns:140px 1fr 140px;align-items:center;gap:12px}
+    .round-btn,.sound-btn{height:58px;border-radius:18px;background:var(--paper);border:2px solid var(--line);box-shadow:0 4px 0 rgba(99,75,42,.12);font-weight:900;font-size:18px;line-height:1.15}
+    .sound-btn{justify-self:end;width:58px;font-size:25px}.round-btn:active,.sound-btn:active,.action:active{transform:translateY(3px);box-shadow:none}
+    .mode-heading{text-align:center;font-weight:900;font-size:clamp(22px,3vw,34px)}
+    .progress-wrap{display:flex;align-items:center;gap:13px;height:34px;padding:0 5px}
+    .progress-track{height:12px;background:#e6dccb;border-radius:999px;overflow:hidden;flex:1}.progress-bar{height:100%;width:0;background:var(--orange);border-radius:999px;transition:width .4s}.progress-text{font-weight:900;font-size:17px;min-width:68px;text-align:right}
+    .stage{flex:1;min-height:0;background:rgba(255,253,248,.92);border:3px solid var(--line);border-radius:30px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(260px,41%) 1fr;overflow:hidden;position:relative}
+    .stage.picture-only{grid-template-columns:1fr}
+    .stage.picture-only .visual-pane{grid-column:1/-1;border-right:0;cursor:pointer}
+    .stage.picture-only .picture-card img{position:absolute;inset:20px;width:calc(100% - 40px);height:calc(100% - 40px);max-width:none;max-height:none;object-fit:contain;padding:0;animation:picture-in .35s ease-out}
+    .stage.picture-only .work-pane{display:none}
+    @keyframes picture-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+    .visual-pane{display:flex;align-items:center;justify-content:center;padding:clamp(10px,2.4vw,28px);background:linear-gradient(145deg,#fff9ed,#fffdf9);border-right:3px dashed #eadfcf;min-width:0;position:relative}
+    .picture-card{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0;overflow:hidden}
+    .picture-card img{display:block;max-width:92%;max-height:90%;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(70,50,30,.12))}
+    .picture-label{font-size:clamp(19px,2.1vw,27px);font-weight:900;color:#706658;background:#fff;border:2px solid #eadfce;border-radius:999px;padding:6px 18px}
+    .mystery{font-size:clamp(70px,9vw,120px);filter:grayscale(.1);animation:float 3s ease-in-out infinite}.mystery-note{font-size:clamp(20px,2.5vw,30px);font-weight:900;color:#776d5e;text-align:center}
+    @keyframes float{50%{transform:translateY(-8px)}}
+    .work-pane{padding:clamp(14px,2.2vw,28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.2vh,22px);min-width:0}
+    .stage[data-mode="reverse"] .work-pane,.stage[data-mode="shuffle"] .work-pane{padding:10px clamp(14px,2vw,24px);gap:7px}
+    .stage[data-mode="reverse"] .instruction,.stage[data-mode="shuffle"] .instruction{line-height:1.15}
+    .stage[data-mode="reverse"] .answer-zone,.stage[data-mode="shuffle"] .answer-zone{min-height:72px}
+    .stage[data-mode="reverse"] .tiles,.stage[data-mode="shuffle"] .tiles,.stage[data-mode="reverse"] .answer-row,.stage[data-mode="shuffle"] .answer-row{min-height:68px}
+    .stage[data-mode="reverse"] .tile,.stage[data-mode="shuffle"] .tile{width:clamp(54px,5.8vw,74px);height:clamp(58px,7vh,72px);font-size:clamp(28px,3.6vw,42px)}
+    .stage[data-mode="reverse"] .feedback,.stage[data-mode="shuffle"] .feedback{min-height:27px;font-size:clamp(16px,1.8vw,21px)}
+    .stage[data-mode="reverse"] .action,.stage[data-mode="shuffle"] .action{height:48px}
+    .instruction{font-size:clamp(20px,2.5vw,30px);font-weight:900;text-align:center;margin:0}.instruction small{display:block;margin-top:5px;font-size:.56em;color:#7f7465}
+    .tiles,.answer-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(8px,1.2vw,13px);min-height:clamp(70px,10vh,92px);width:100%}
+    .tile{width:clamp(58px,6.3vw,82px);height:clamp(64px,8vh,88px);border-radius:18px;background:white;border:3px solid #d9cdbb;box-shadow:0 5px 0 #cfc1ad;display:grid;place-items:center;font-size:clamp(30px,4vw,47px);font-weight:900;transition:.16s;user-select:none}
+    .tile:active{transform:translateY(3px);box-shadow:0 2px 0 #cfc1ad}.tile.masked{font-size:clamp(24px,3vw,36px);color:#756b5d;background:#faf7f0}.tile.removed{background:#f5e8e5;border-color:#dc887e;color:#a99c91;text-decoration:line-through;text-decoration-thickness:5px;transform:scale(.86);box-shadow:none;opacity:.68}.tile.hinted{animation:hint 1s infinite}.tile.used{opacity:.13;transform:scale(.8);pointer-events:none}.tile.answer-tile{background:#fff8d9;border-color:#e9bd52;box-shadow:0 5px 0 #dab04d}
+    @keyframes hint{50%{transform:scale(1.1);box-shadow:0 0 0 7px rgba(242,139,60,.22)}}
+    .answer-zone{width:min(670px,100%);min-height:clamp(80px,11vh,105px);border:3px dashed #d4c5ae;background:#faf6ee;border-radius:23px;padding:7px;display:flex;align-items:center;justify-content:center}.answer-zone[hidden]{display:none!important}.placeholder{font-size:clamp(17px,2vw,23px);font-weight:800;color:#ab9e8c}
+    .actions{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}.action{min-width:122px;height:52px;border-radius:17px;font-weight:900;font-size:18px;box-shadow:0 4px 0 rgba(84,64,37,.18)}
+    .primary{background:var(--orange);color:#fff}.secondary{background:#eee7dc}.hint-btn{background:#ffdda0}.action:disabled{opacity:.4;filter:grayscale(1);cursor:default}
+    .feedback{min-height:34px;font-size:clamp(17px,2vw,23px);font-weight:900;text-align:center;color:#c65f4d;line-height:1.25}.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+    .success{position:absolute;inset:0;background:rgba(255,250,240,.96);display:none;z-index:5;align-items:center;justify-content:center;padding:18px}.success.show{display:flex;animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:scale(.94)}}
+    .success-box{width:min(760px,95%);height:min(430px,92%);display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:18px;border:4px solid #f0c15c;border-radius:30px;background:#fffdf7;padding:22px;box-shadow:0 12px 35px rgba(81,60,30,.18)}
+    .answer-img{width:100%;height:100%;object-fit:contain;min-height:0}.success-copy{text-align:center;display:flex;flex-direction:column;align-items:center;gap:13px}.good{font-size:clamp(25px,3vw,39px);font-weight:900;color:#db6e32}.transform{font-size:clamp(24px,3.6vw,48px);font-weight:900;letter-spacing:.08em}.next-btn{width:min(240px,90%);height:62px;border-radius:20px;background:var(--green);color:#fff;font-size:23px;font-weight:900;box-shadow:0 5px 0 #438b61}
+    .finish{position:absolute;inset:0;background:#fffaf0;display:none;z-index:8;align-items:center;justify-content:center;text-align:center}.finish.show{display:flex}.finish-card{display:flex;flex-direction:column;align-items:center;gap:15px}.finish-emoji{font-size:88px}.finish h2{font-size:clamp(32px,5vw,58px);margin:0}.finish p{font-size:22px;font-weight:800;color:#776d5e;margin:0}
+    .confetti{position:absolute;font-size:28px;animation:fall 2.4s linear infinite}@keyframes fall{from{transform:translateY(-100px) rotate(0)}to{transform:translateY(110vh) rotate(400deg)}}
+    .records{flex-direction:column;overflow:auto;background:#f7f1e5;border-radius:28px;padding:18px;gap:16px}
+    .record-toolbar{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:170px 1fr auto;gap:14px;align-items:center;background:#f7f1e5;padding:2px 0 12px}
+    .record-toolbar h2{margin:0;text-align:center;font-size:clamp(25px,3vw,37px)}
+    .record-buttons{display:flex;gap:10px;position:relative;z-index:20;pointer-events:auto}.record-button{height:50px;padding:0 18px;border-radius:16px;font-weight:900;font-size:17px;box-shadow:0 4px 0 rgba(84,64,37,.18);position:relative;z-index:21;touch-action:manipulation;pointer-events:auto}
+    .print-button{background:var(--green);color:white}.clear-button{background:#e9dfd0}
+    .record-pages{width:min(920px,100%);margin:0 auto;display:flex;flex-direction:column;gap:22px}
+    .record-summary{width:min(920px,100%);margin:0 auto;padding:12px 18px;border-radius:17px;background:#fff7df;border:2px solid #ead7a7;font-size:17px;font-weight:900;text-align:center}
+    .record-page{background:white;border:2px solid #d9cdbb;border-radius:18px;padding:20px;box-shadow:0 6px 18px rgba(70,50,30,.08)}
+    .record-title{text-align:center;font-size:27px;font-weight:900;margin:0 0 10px}.record-meta{display:flex;justify-content:flex-end;gap:22px;margin-bottom:10px;font-weight:800}
+    .record-meta label{display:flex;align-items:center;gap:7px}.record-meta input{width:180px;border:0;border-bottom:2px solid #6f6659;background:transparent;padding:4px 5px;font:inherit}.record-meta .date-field{width:130px}
+    .record-section h3{font-size:21px;margin:12px 0 7px;padding:5px 11px;border-left:8px solid var(--orange);background:#fff8e9}
+    .record-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px}.record-table th,.record-table td{border:1.5px solid #9d9281;padding:6px 8px;text-align:center;height:34px}.record-table th{background:#eee7dc;font-weight:900}.record-table .number-col{width:52px}.record-table .check-col{width:74px}.record-table input[type="checkbox"]{width:24px;height:24px;accent-color:var(--green);cursor:pointer}
+    @media (max-width:760px),(orientation:portrait){
+      .app{overflow:auto;min-height:100dvh}.menu{grid-template-columns:1fr;width:min(520px,94vw);gap:12px}.mode-card{min-height:125px;flex-direction:row;padding:14px 20px}.mode-icon{font-size:50px}.mode-title{font-size:25px}.count{top:10px}
+      #home{justify-content:flex-start;padding-top:4vh}.learner-bar{flex-wrap:wrap}.learner-note{width:100%;text-align:center}.stage{grid-template-columns:1fr;overflow:auto}.visual-pane{min-height:205px;border-right:0;border-bottom:3px dashed #eadfcf}.picture-card img{max-height:155px}.stage.picture-only .picture-card img{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);max-height:none}.work-pane{min-height:360px}.topbar{grid-template-columns:92px 1fr 58px}.round-btn{font-size:14px}.success-box{grid-template-columns:1fr;height:96%;max-width:500px}.answer-img{max-height:190px}.play{min-height:730px}
+      .record-toolbar{grid-template-columns:70px 1fr}.record-buttons{grid-column:1/-1;justify-content:center}.record-toolbar h2{font-size:24px}.record-page{padding:10px}.record-table{font-size:13px}.record-table th,.record-table td{padding:4px 3px}.record-meta{justify-content:center;flex-wrap:wrap}.record-meta input{width:140px}
+    }
+    @media print{
+      @page{size:A4 portrait;margin:9mm}
+      html,body{height:auto;overflow:visible;background:white}.app{height:auto;min-height:0;padding:0}.blob,#home,#play,.record-toolbar{display:none!important}
+      #records{display:block!important;overflow:visible;background:white;padding:0}.record-pages{display:block;width:100%;margin:0}.record-page{border:0;border-radius:0;box-shadow:none;padding:0;margin:0;break-inside:avoid}.record-page:first-child{break-after:page;page-break-after:always}
+      .record-title{font-size:18pt;margin-bottom:3mm}.record-meta{font-size:10.5pt;margin-bottom:3mm}.record-meta input{font-size:10.5pt}
+      .record-section h3{font-size:13pt;margin:2mm 0 1.5mm;padding:1mm 2mm}.record-table{font-size:9.5pt}.record-table th,.record-table td{height:7.2mm;padding:1mm 1.5mm;border:1px solid #555}.record-table .number-col{width:12mm}.record-table .check-col{width:19mm}.record-table input[type="checkbox"]{width:5mm;height:5mm}
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="blob b1"></div><div class="blob b2"></div>
+    <section id="home" class="screen active" aria-label="はじめのがめん">
+      <div class="brand">
+        <div class="brand-mark">あ</div>
+        <div><h1>ことばへんしん</h1><p class="subtitle">もじを うごかして、ことばを つくろう！</p></div>
+      </div>
+      <div class="learner-bar"><label for="learnerNameInput">なまえ</label><input id="learnerNameInput" type="text" maxlength="20" autocomplete="off" placeholder="なまえを いれてね"><span class="learner-note">なまえごとに きろくします</span></div>
+      <div class="menu">
+        <button class="mode-card" data-mode="remove"><span class="count">24もん</span><span class="mode-icon">✂️</span><span><span class="mode-title">ぬきぬきことば</span><br><span class="mode-note">もじを ぬこう</span></span></button>
+        <button class="mode-card" data-mode="reverse"><span class="count">12もん</span><span class="mode-icon">↔️</span><span><span class="mode-title">さかさことば</span><br><span class="mode-note">うしろから よもう</span></span></button>
+        <button class="mode-card" data-mode="shuffle"><span class="count">12もん</span><span class="mode-icon">🔀</span><span><span class="mode-title">しゃっふることば</span><br><span class="mode-note">ならべかえよう</span></span></button>
+      </div>
+      <button id="recordsOpenBtn" class="records-open">☑ もんだいいちらん・いんさつ</button>
+    </section>
+
+    <section id="play" class="screen play" aria-label="問題">
+      <header class="topbar"><button id="homeBtn" class="round-btn">⌂ はじめに<br>もどる</button><div id="modeHeading" class="mode-heading"></div><button id="soundBtn" class="sound-btn" aria-label="ことばをよむ">🔊</button></header>
+      <div class="progress-wrap"><div class="progress-track"><div id="progressBar" class="progress-bar"></div></div><div id="progressText" class="progress-text"></div></div>
+      <div id="stage" class="stage">
+        <div class="visual-pane" id="visualPane"></div>
+        <div class="work-pane">
+          <p id="instruction" class="instruction"></p>
+          <div id="answerZone" class="answer-zone" hidden><div id="answerRow" class="answer-row"></div></div>
+          <div id="tiles" class="tiles"></div>
+          <div id="feedback" class="feedback" aria-live="polite"></div>
+          <div class="actions"><button id="resetBtn" class="action secondary">やりなおす</button><button id="hintBtn" class="action hint-btn">てがかり</button><button id="checkBtn" class="action primary">できた！</button></div>
+        </div>
+        <div id="success" class="success"><div class="success-box"><img id="answerImg" class="answer-img" alt=""><div class="success-copy"><div class="good">せいかい！</div><div id="transform" class="transform"></div><button id="nextBtn" class="next-btn">つぎへ ▶</button></div></div></div>
+        <div id="finish" class="finish"><div class="finish-card"><div class="finish-emoji">🏅</div><h2>ぜんぶ できたね！</h2><p id="finishText"></p><button id="againBtn" class="next-btn">もういちど</button><button id="finishHomeBtn" class="action secondary">はじめにもどる</button></div></div>
+      </div>
+    </section>
+
+    <section id="records" class="screen records" aria-label="もんだいいちらん">
+      <div class="record-toolbar">
+        <button id="recordsHomeBtn" class="round-btn">⌂ はじめに<br>もどる</button>
+        <h2>もんだいいちらん</h2>
+        <div class="record-buttons"><button id="clearRecordsBtn" class="record-button clear-button">きろくをけす</button><button id="printRecordsBtn" class="record-button print-button">🖨 いんさつ</button></div>
+      </div>
+      <div id="recordSummary" class="record-summary"></div>
+      <div id="recordPages" class="record-pages"></div>
+    </section>
+  </main>
+  <script>
+    const A=n=>`assets/${String(n).padStart(2,'0')}.png`;
+    const modes={
+      remove:{title:'✂️ ぬきぬきことば',color:'#f28b3c',items:[
+        ['くるま','くま',[1],1,2],['つくえ','つえ',[1],4,5],['あいす','いす',[0],7,6],['かめら','かめ',[2],9,8],
+        ['いるか','いか',[1],10,11],['ばなな','なな',[0],21,22],['ぼうし','うし',[0],12,13],['はなし','はな',[2],26,25],
+        ['こおり','おり',[0],24,23],['ふくろう','ふくろ',[3],15,14],['かいだん','かだん',[1],17,16],['にんじん','にじ',[1,3],19,18],
+        ['ぱんだ','ぱん',[2],41,53],['たいこ','たこ',[1],52,56],['たいこ','たい',[2],52,50],['たぬき','たき',[1],55,51],
+        ['ひつじ','ひじ',[1],59,58],['くじら','くじ',[2],63,57],['つくし','くし',[0],65,72],['はなび','はな',[2],67,68],
+        ['いちご','いち',[2],64,71],['かに','か',[1],69,77],['つき','き',[0],75,78],['あめ','め',[0],73,76]
+      ].map(([word,answer,remove,source,image])=>({word,answer,remove,source:A(source),image:A(image)}))},
+      reverse:{title:'↔️ さかさことば',color:'#68aeda',items:[
+        ['すい','いす',6],['つく','くつ',27],['るさ','さる',30],['みう','うみ',28],['にか','かに',29],['びれて','てれび',31],
+        ['しほ','ほし',33],['ななば','ばなな',34],['すたれ','れたす',36],['むごしけ','けしごむ',35],['るえか','かえる',32],['たしつく','くつした',40]
+      ].map(([word,answer,image])=>({word,answer,image:A(image)}))},
+      shuffle:{title:'🔀 しゃっふることば',color:'#68b987',items:[
+        ['まとと','とまと',38],['かすい','すいか',39],['んごり','りんご',37],['だぱん','ぱんだ',41],['んきり','きりん',46],['くだら','らくだ',45],
+        ['ぴえんつ','えんぴつ',44],['しぶはら','はぶらし',43],['りかみな','かみなり',42],['せうんふ','ふうせん',48],['せんしんかん','しんかんせん',49],['らぱんいふ','ふらいぱん',47]
+      ].map(([word,answer,image])=>({word,answer,image:A(image)}))}
+    };
+    const el=id=>document.getElementById(id);
+    let mode='remove',index=0,selected=[],removed=new Set(),lettersRevealed=new Set(),hinted=false,revealed=false;
+    const labels={remove:'もじを たっぷして ぬこう！',reverse:'うしろから じゅんに たっぷ！',shuffle:'ただしい じゅんに たっぷ！'};
+    document.querySelectorAll('.mode-card').forEach(b=>b.addEventListener('click',()=>start(b.dataset.mode)));
+    el('homeBtn').onclick=showHome;el('finishHomeBtn').onclick=showHome;el('recordsHomeBtn').onclick=showHome;el('recordsOpenBtn').onclick=showRecords;el('printRecordsBtn').onclick=()=>window.print();el('clearRecordsBtn').onclick=clearRecords;
+    el('resetBtn').onclick=resetWork;el('hintBtn').onclick=showHint;el('checkBtn').onclick=check;el('nextBtn').onclick=next;el('againBtn').onclick=()=>start(mode);el('soundBtn').onclick=readCurrent;
+    const completedKey='kotoba-henshin-completed-v1',profilesKey='kotoba-henshin-profiles-v1',activityKey='kotoba-henshin-activity-v1',nameKey='kotoba-henshin-name',dateKey='kotoba-henshin-date';
+    const learnerInput=el('learnerNameInput');
+    learnerInput.value=localStorage.getItem('kotoba-henshin-name')||'';
+    learnerInput.addEventListener('input',()=>{localStorage.setItem('kotoba-henshin-name',learnerInput.value.trim());});
+    function learnerName(){return (localStorage.getItem('kotoba-henshin-name')||learnerInput.value||'').trim()}
+    (function migrateLegacyRecord(){const name=learnerName(),legacy=readJsonSafe(completedKey);if(!name||!legacy||!Object.keys(legacy).length)return;const profiles=readJsonSafe(profilesKey)||{};if(!profiles[name]){profiles[name]=legacy;localStorage.setItem(profilesKey,JSON.stringify(profiles))}})();
+    function readJsonSafe(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
+    function requireLearner(){const name=learnerName();if(name)return name;alert('なまえを いれてね');showHome();learnerInput.focus();return''}
+    function start(m){if(!requireLearner())return;mode=m;index=0;el('home').classList.remove('active');el('records').classList.remove('active');el('play').classList.add('active');document.documentElement.style.setProperty('--orange',modes[m].color);render()}
+    function showHome(){speechSynthesis.cancel();el('play').classList.remove('active');el('records').classList.remove('active');el('home').classList.add('active');el('success').classList.remove('show');el('finish').classList.remove('show')}
+    function showRecords(){speechSynthesis.cancel();el('home').classList.remove('active');el('play').classList.remove('active');el('records').classList.add('active');renderRecords()}
+    function current(){return modes[mode].items[index]}
+    function render(){
+      selected=[];removed=new Set();lettersRevealed=new Set();hinted=false;revealed=mode!=='remove';el('feedback').textContent='';el('success').classList.remove('show');el('finish').classList.remove('show');
+      const item=current(),total=modes[mode].items.length;el('stage').dataset.mode=mode;el('modeHeading').textContent=modes[mode].title;el('progressText').textContent=`${index+1} / ${total}`;el('progressBar').style.width=`${(index/total)*100}%`;
+      el('instruction').innerHTML=labels[mode]+(mode==='remove'?'<small>ぬきたい もじは、いくつでも えらべるよ</small>':'<small>したの もじを たっぷして、こたえを つくろう</small>');
+      el('answerZone').hidden=mode==='remove';
+      drawQuestion();
+      renderTiles();renderAnswer();
+    }
+    function drawQuestion(){
+      const item=current(),pictureOnly=mode==='remove'&&!revealed,pane=el('visualPane');
+      el('stage').classList.toggle('picture-only',pictureOnly);el('soundBtn').style.visibility=pictureOnly?'hidden':'visible';
+      if(mode==='remove'){
+        pane.innerHTML=pictureOnly
+          ?`<div class="picture-card"><img src="${item.source}" alt=""></div>`
+          :`<div class="picture-card"><img src="${item.source}" alt="${item.word}"></div>`;
+        pane.onclick=pictureOnly?revealRemove:null;pane.onkeydown=pictureOnly?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();revealRemove()}}:null;
+        if(pictureOnly){pane.setAttribute('role','button');pane.setAttribute('tabindex','0');pane.setAttribute('aria-label','えをたっぷして、もじをみる')}
+        else{pane.removeAttribute('role');pane.removeAttribute('tabindex');pane.removeAttribute('aria-label')}
+      }else{
+        pane.innerHTML='<div class="picture-card"><div class="mystery">❓</div><div class="mystery-note">どんな ことばに<br>なるかな？</div></div>';pane.onclick=null;pane.onkeydown=null;pane.removeAttribute('role');pane.removeAttribute('tabindex');pane.removeAttribute('aria-label');
+      }
+    }
+    function revealRemove(){if(mode!=='remove'||revealed)return;revealed=true;drawQuestion();setTimeout(()=>speak(current().word),120)}
+    function renderTiles(){
+      const item=current(),box=el('tiles');box.innerHTML='';
+      Array.from(item.word).forEach((ch,i)=>{const b=document.createElement('button');b.className='tile';
+        const letterIsVisible=mode!=='remove'||lettersRevealed.has(i);b.textContent=letterIsVisible?ch:'●';b.setAttribute('aria-label',letterIsVisible?`${ch} ${i+1}もじめ`:`${i+1}もじめをひらく`);
+        if(mode==='remove'&&!letterIsVisible)b.classList.add('masked');if(mode==='remove'&&removed.has(i))b.classList.add('removed');if(mode!=='remove'&&selected.includes(i))b.classList.add('used');
+        if(hinted&&((mode==='remove'&&item.remove.includes(i))||(mode!=='remove'&&i===hintIndex())))b.classList.add('hinted');
+        b.onclick=()=>tileTap(i);box.appendChild(b)
+      });
+    }
+    function tileTap(i){
+      hinted=false;el('feedback').textContent='';
+      if(mode==='remove'){
+        if(!lettersRevealed.has(i))lettersRevealed.add(i);
+        else removed.has(i)?removed.delete(i):removed.add(i)
+      }else if(!selected.includes(i)){selected.push(i)}
+      renderTiles();renderAnswer();
+    }
+    function renderAnswer(){
+      if(mode==='remove')return;const row=el('answerRow');row.innerHTML='';
+      if(!selected.length){row.innerHTML='<div class="placeholder">ここに ことばを つくろう</div>';return}
+      selected.forEach((sourceIndex,pos)=>{const b=document.createElement('button');b.className='tile answer-tile';b.textContent=Array.from(current().word)[sourceIndex];b.onclick=()=>{selected.splice(pos,1);renderTiles();renderAnswer()};row.appendChild(b)})
+    }
+    function resetWork(){selected=[];removed=new Set();lettersRevealed=new Set();hinted=false;el('feedback').textContent='';renderTiles();renderAnswer()}
+    function hintIndex(){
+      const chars=Array.from(current().word),answer=Array.from(current().answer),pos=selected.length,target=answer[pos];
+      return chars.findIndex((c,i)=>c===target&&!selected.includes(i));
+    }
+    function showHint(){
+      hinted=true;const item=current();
+      if(mode==='remove'){const letters=item.remove.map(i=>Array.from(item.word)[i]).join('、');el('feedback').textContent=`「${letters}」を ぬいてみよう`}
+      else {const next=Array.from(item.answer)[selected.length]||Array.from(item.answer)[0];el('feedback').textContent=`つぎの もじは「${next}」だよ`}
+      renderTiles();
+    }
+    function built(){return selected.map(i=>Array.from(current().word)[i]).join('')}
+    function check(){
+      const item=current();let ok=false;
+      if(mode==='remove'){const chosen=[...removed].sort((a,b)=>a-b);ok=JSON.stringify(chosen)===JSON.stringify(item.remove)}else ok=built()===item.answer;
+      if(ok)success();else {wrongSound();el('feedback').textContent=mode==='remove'?'ぬく もじを もういちど かんがえよう':'ならびかたを もういちど かんがえよう';el('stage').classList.remove('shake');void el('stage').offsetWidth;el('stage').classList.add('shake')}
+    }
+    function success(){
+      const item=current();setCompleted(mode,index,true);recordSuccess(mode,index);correctSound();el('answerImg').src=item.image;el('answerImg').alt=item.answer;el('transform').textContent=`${item.word} → ${item.answer}`;el('nextBtn').textContent=index===modes[mode].items.length-1?'おわり！ 🏁':'つぎへ ▶';el('success').classList.add('show');setTimeout(()=>speak(item.answer),450)
+    }
+    function next(){index++;if(index>=modes[mode].items.length){finish()}else render()}
+    function finish(){el('success').classList.remove('show');el('finishText').textContent=`${modes[mode].items.length}もん せいかい！`;el('progressBar').style.width='100%';el('finish').classList.add('show');celebrate();correctSound()}
+    function celebrate(){document.querySelectorAll('.confetti').forEach(x=>x.remove());['★','●','▲','◆','★','●','▲','◆'].forEach((s,i)=>{const d=document.createElement('span');d.className='confetti';d.textContent=s;d.style.left=`${7+i*12}%`;d.style.color=['#f28b3c','#68b987','#68aeda','#ee8fa2'][i%4];d.style.animationDelay=`${i*.18}s`;el('finish').appendChild(d);setTimeout(()=>d.remove(),3300)})}
+    function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch(e){return fallback}}
+    function allProfiles(){return readJson(profilesKey,{})}
+    function completedData(){const name=learnerName(),profiles=allProfiles();return name&&profiles[name]?profiles[name]:{}}
+    function setCompleted(m,i,value){const name=learnerName();if(!name)return;const profiles=allProfiles(),data=profiles[name]||{},key=`${m}-${i}`;if(value)data[key]=true;else delete data[key];profiles[name]=data;localStorage.setItem(profilesKey,JSON.stringify(profiles))}
+    function recordSuccess(m,i){const name=learnerName();if(!name)return;const activity=readJson(activityKey,[]);activity.push({name,mode:m,index:i,at:new Date().toISOString()});localStorage.setItem(activityKey,JSON.stringify(activity.slice(-500)))}
+    function learnerActivity(){const name=learnerName();return readJson(activityKey,[]).filter(x=>x.name===name)}
+    function shownAnswer(item){if(item.word==='ばなな')return'なな（7）';if(item.word==='いちご')return'いち（1）';return item.answer}
+    function metaHtml(){return'<div class="record-meta"><label>なまえ <input data-record-meta="name" type="text" readonly></label><label>ひづけ <input class="date-field" data-record-meta="date" type="text"></label></div>'}
+    function recordTable(m){
+      const data=completedData(),remove=m==='remove',items=modes[m].items;
+      const head=remove?'<th>もとのことば</th><th>ぬくもじ</th><th>できることば</th>':'<th>でてくることば</th><th colspan="2">こたえ</th>';
+      const rows=items.map((item,i)=>{const middle=remove?`<td>${item.remove.map(n=>Array.from(item.word)[n]).join('・')}</td><td>${shownAnswer(item)}</td>`:`<td colspan="2">${item.answer}</td>`;return`<tr><td>${i+1}</td><td>${item.word}</td>${middle}<td><input class="record-check" data-mode="${m}" data-index="${i}" type="checkbox" aria-label="${i+1}もんめ できた" ${data[`${m}-${i}`]?'checked':''}></td></tr>`}).join('');
+      return`<section class="record-section"><h3>${modes[m].title.replace(/^[^ ]+ /,'')}</h3><table class="record-table"><thead><tr><th class="number-col">ばん</th>${head}<th class="check-col">できた</th></tr></thead><tbody>${rows}</tbody></table></section>`
+    }
+    function renderRecords(){
+      el('recordPages').innerHTML=`<article class="record-page"><h2 class="record-title">ことばへんしん　もんだいいちらん</h2>${metaHtml()}${recordTable('remove')}</article><article class="record-page"><h2 class="record-title">ことばへんしん　もんだいいちらん</h2>${metaHtml()}${recordTable('reverse')}${recordTable('shuffle')}</article>`;
+      document.querySelectorAll('.record-check').forEach(c=>c.onchange=()=>setCompleted(c.dataset.mode,Number(c.dataset.index),c.checked));
+      const name=learnerName(),data=completedData(),activities=learnerActivity(),count=Object.keys(data).length,last=activities.at(-1);
+      el('recordSummary').textContent=name?`${name}さん　できた ${count} / 48もん${last?`　さいご：${new Date(last.at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:''}`:'なまえを いれると、なまえごとの きろくを みられます';
+      document.querySelectorAll('[data-record-meta="name"]').forEach(f=>f.value=name);
+      bindRecordMeta('date',dateKey)
+    }
+    function bindRecordMeta(kind,key){const fields=[...document.querySelectorAll(`[data-record-meta="${kind}"]`)],saved=localStorage.getItem(key)||'';fields.forEach(f=>{f.value=saved;f.oninput=()=>{localStorage.setItem(key,f.value);fields.forEach(other=>{if(other!==f)other.value=f.value})}})}
+    let clearArmed=false,clearTimer=null;
+    function clearRecords(){const b=el('clearRecordsBtn'),name=learnerName();if(!name){alert('はじめの がめんで なまえを いれてね');return}if(!clearArmed){clearArmed=true;b.textContent='もういちど おす';clearTimeout(clearTimer);clearTimer=setTimeout(()=>{clearArmed=false;b.textContent='きろくをけす'},3500);return}const profiles=allProfiles();delete profiles[name];localStorage.setItem(profilesKey,JSON.stringify(profiles));const activity=readJson(activityKey,[]).filter(x=>x.name!==name);localStorage.setItem(activityKey,JSON.stringify(activity));clearArmed=false;clearTimeout(clearTimer);b.textContent='きろくをけす';renderRecords()}
+    function readCurrent(){const item=current();speak(mode==='remove'?item.word:Array.from(item.word).join('、'))}
+    function speak(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=.78;u.pitch=1.05;speechSynthesis.speak(u)}
+    function audio(){return new(window.AudioContext||window.webkitAudioContext)()}
+    function correctSound(){try{const c=audio(),now=c.currentTime;[523,659,784].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.001,now+i*.11);g.gain.exponentialRampToValueAtTime(.18,now+i*.11+.02);g.gain.exponentialRampToValueAtTime(.001,now+i*.11+.25);o.connect(g).connect(c.destination);o.start(now+i*.11);o.stop(now+i*.11+.28)})}catch(e){}}
+    function wrongSound(){try{const c=audio(),o=c.createOscillator(),g=c.createGain(),n=c.currentTime;o.frequency.setValueAtTime(210,n);o.frequency.linearRampToValueAtTime(160,n+.22);g.gain.setValueAtTime(.15,n);g.gain.exponentialRampToValueAtTime(.001,n+.28);o.connect(g).connect(c.destination);o.start();o.stop(n+.3)}catch(e){}}
+  </script>
+</body>
+</html>
