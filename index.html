@@ -52,7 +52,7 @@
     .picture-card{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0;overflow:hidden}
     .picture-card img{display:block;max-width:92%;max-height:90%;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(70,50,30,.12))}
     .picture-label{font-size:clamp(19px,2.1vw,27px);font-weight:900;color:#706658;background:#fff;border:2px solid #eadfce;border-radius:999px;padding:6px 18px}
-    .mystery{font-size:clamp(70px,9vw,120px);filter:grayscale(.1);animation:float 3s ease-in-out infinite}.mystery-note{font-size:clamp(20px,2.5vw,30px);font-weight:900;color:#776d5e;text-align:center}
+    .tap-guide{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(255,253,247,.94);border:3px solid #f0c15c;border-radius:999px;padding:10px 22px;font-size:clamp(18px,2.6vw,26px);font-weight:900;color:#db6e32;box-shadow:0 6px 18px rgba(81,60,30,.18);animation:tap-pulse 1.4s ease-in-out infinite;pointer-events:none;white-space:nowrap}@keyframes tap-pulse{50%{transform:translateX(-50%) scale(1.05)}}.hint-picture-note{font-size:clamp(15px,2vw,19px);font-weight:900;color:#776d5e;text-align:center;margin-top:6px}.mystery{font-size:clamp(70px,9vw,120px);filter:grayscale(.1);animation:float 3s ease-in-out infinite}.mystery-note{font-size:clamp(20px,2.5vw,30px);font-weight:900;color:#776d5e;text-align:center}
     @keyframes float{50%{transform:translateY(-8px)}}
     .work-pane{padding:clamp(14px,2.2vw,28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.2vh,22px);min-width:0}
     .stage[data-mode="reverse"] .work-pane,.stage[data-mode="shuffle"] .work-pane{padding:10px clamp(14px,2vw,24px);gap:7px}
@@ -167,7 +167,7 @@
       ].map(([word,answer,image])=>({word,answer,image:A(image)}))}
     };
     const el=id=>document.getElementById(id);
-    let mode='remove',index=0,selected=[],removed=new Set(),lettersRevealed=new Set(),hinted=false,revealed=false;
+    let mode='remove',index=0,selected=[],removed=new Set(),lettersRevealed=new Set(),hinted=false,revealed=false,pictureHint=false;
     const labels={remove:'もじを たっぷして ぬこう！',reverse:'うしろから じゅんに たっぷ！',shuffle:'ただしい じゅんに たっぷ！'};
     document.querySelectorAll('.mode-card').forEach(b=>b.addEventListener('click',()=>start(b.dataset.mode)));
     el('homeBtn').onclick=showHome;el('finishHomeBtn').onclick=showHome;el('recordsHomeBtn').onclick=showHome;el('recordsOpenBtn').onclick=showRecords;el('printRecordsBtn').onclick=()=>window.print();el('clearRecordsBtn').onclick=clearRecords;
@@ -185,9 +185,9 @@
     function showRecords(){speechSynthesis.cancel();el('home').classList.remove('active');el('play').classList.remove('active');el('records').classList.add('active');renderRecords()}
     function current(){return modes[mode].items[index]}
     function render(){
-      selected=[];removed=new Set();lettersRevealed=new Set();hinted=false;revealed=mode!=='remove';el('feedback').textContent='';el('success').classList.remove('show');el('finish').classList.remove('show');
+      selected=[];removed=new Set();lettersRevealed=new Set();hinted=false;pictureHint=false;revealed=mode!=='remove';el('feedback').textContent='';el('success').classList.remove('show');el('finish').classList.remove('show');
       const item=current(),total=modes[mode].items.length;el('stage').dataset.mode=mode;el('modeHeading').textContent=modes[mode].title;el('progressText').textContent=`${index+1} / ${total}`;el('progressBar').style.width=`${(index/total)*100}%`;
-      el('instruction').innerHTML=labels[mode]+(mode==='remove'?'<small>ぬきたい もじは、いくつでも えらべるよ</small>':'<small>したの もじを たっぷして、こたえを つくろう</small>');
+      el('instruction').innerHTML=labels[mode]+(mode==='remove'?'<small>ぬきたい もじは、いくつでも えらべるよ</small>':'<small>したの もじを たっぷして、こたえを つくろう。こまったら「てがかり」で えも みられるよ</small>');
       el('answerZone').hidden=mode==='remove';
       drawQuestion();
       renderTiles();renderAnswer();
@@ -197,13 +197,16 @@
       el('stage').classList.toggle('picture-only',pictureOnly);el('soundBtn').style.visibility=pictureOnly?'hidden':'visible';
       if(mode==='remove'){
         pane.innerHTML=pictureOnly
-          ?`<div class="picture-card"><img src="${item.source}" alt=""></div>`
+          ?`<div class="picture-card"><img src="${item.source}" alt=""><div class="tap-guide">👆 えを たっぷしてね</div></div>`
           :`<div class="picture-card"><img src="${item.source}" alt="${item.word}"></div>`;
         pane.onclick=pictureOnly?revealRemove:null;pane.onkeydown=pictureOnly?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();revealRemove()}}:null;
         if(pictureOnly){pane.setAttribute('role','button');pane.setAttribute('tabindex','0');pane.setAttribute('aria-label','えをたっぷして、もじをみる')}
         else{pane.removeAttribute('role');pane.removeAttribute('tabindex');pane.removeAttribute('aria-label')}
       }else{
-        pane.innerHTML='<div class="picture-card"><div class="mystery">❓</div><div class="mystery-note">どんな ことばに<br>なるかな？</div></div>';pane.onclick=null;pane.onkeydown=null;pane.removeAttribute('role');pane.removeAttribute('tabindex');pane.removeAttribute('aria-label');
+        pane.innerHTML=pictureHint
+          ?`<div class="picture-card"><img src="${item.image}" alt=""><div class="hint-picture-note">てがかりの えだよ</div></div>`
+          :'<div class="picture-card"><div class="mystery">❓</div><div class="mystery-note">どんな ことばに<br>なるかな？</div></div>';
+        pane.onclick=null;pane.onkeydown=null;pane.removeAttribute('role');pane.removeAttribute('tabindex');pane.removeAttribute('aria-label');
       }
     }
     function revealRemove(){if(mode!=='remove'||revealed)return;revealed=true;drawQuestion();setTimeout(()=>speak(current().word),120)}
@@ -237,7 +240,7 @@
     function showHint(){
       hinted=true;const item=current();
       if(mode==='remove'){const letters=item.remove.map(i=>Array.from(item.word)[i]).join('、');el('feedback').textContent=`「${letters}」を ぬいてみよう`}
-      else {const next=Array.from(item.answer)[selected.length]||Array.from(item.answer)[0];el('feedback').textContent=`つぎの もじは「${next}」だよ`}
+      else {pictureHint=true;drawQuestion();const next=Array.from(item.answer)[selected.length]||Array.from(item.answer)[0];el('feedback').textContent=`えを みてね。つぎの もじは「${next}」だよ`}
       renderTiles();
     }
     function built(){return selected.map(i=>Array.from(current().word)[i]).join('')}
