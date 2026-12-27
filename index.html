@@ -30,6 +30,7 @@
     .mode-card:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(99,75,42,.13)}
     .mode-card[data-mode="remove"]{border-color:#f4b47f}.mode-card[data-mode="reverse"]{border-color:#91c9ea}.mode-card[data-mode="shuffle"]{border-color:#92d2a9}
     .mode-icon{font-size:clamp(48px,7vw,78px);line-height:1}.mode-title{font-size:clamp(24px,3vw,35px);font-weight:900}.mode-note{font-size:clamp(14px,1.6vw,18px);font-weight:700;color:#776d5e}.count{position:absolute;top:13px;right:14px;padding:6px 10px;border-radius:999px;background:#f4efe5;font-size:14px;font-weight:800}
+    .hp-home{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;background:rgba(255,253,248,.95);border:2px solid var(--line);color:#776d5e;font-weight:900;font-size:15px;text-decoration:none;box-shadow:0 3px 0 rgba(99,75,42,.1)}
     .records-open{height:58px;padding:0 28px;border-radius:19px;background:#776d5e;color:#fff;font-size:20px;font-weight:900;box-shadow:0 5px 0 #554e44}
     .records-open:active{transform:translateY(4px);box-shadow:0 1px 0 #554e44}
     .learner-bar{display:flex;align-items:center;justify-content:center;gap:12px;width:min(620px,92vw);padding:13px 18px;border:2px solid var(--line);border-radius:22px;background:rgba(255,253,248,.94);box-shadow:0 4px 0 rgba(99,75,42,.1)}
@@ -90,7 +91,7 @@
     .record-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px}.record-table th,.record-table td{border:1.5px solid #9d9281;padding:6px 8px;text-align:center;height:34px}.record-table th{background:#eee7dc;font-weight:900}.record-table .number-col{width:52px}.record-table .check-col{width:74px}.record-table input[type="checkbox"]{width:24px;height:24px;accent-color:var(--green);cursor:pointer}
     @media (max-width:760px),(orientation:portrait){
       .app{overflow:auto;min-height:100dvh}.menu{grid-template-columns:1fr;width:min(520px,94vw);gap:12px}.mode-card{min-height:125px;flex-direction:row;padding:14px 20px}.mode-icon{font-size:50px}.mode-title{font-size:25px}.count{top:10px}
-      #home{justify-content:flex-start;padding-top:4vh}.learner-bar{flex-wrap:wrap}.learner-note{width:100%;text-align:center}.stage{grid-template-columns:1fr;overflow:auto}.visual-pane{min-height:205px;border-right:0;border-bottom:3px dashed #eadfcf}.picture-card img{max-height:155px}.stage.picture-only .picture-card img{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);max-height:none}.work-pane{min-height:360px}.topbar{grid-template-columns:92px 1fr 58px}.round-btn{font-size:14px}.success-box{grid-template-columns:1fr;height:96%;max-width:500px}.answer-img{max-height:190px}.play{min-height:730px}
+      #home{justify-content:flex-start;padding-top:1vh;gap:14px}.subtitle{font-size:15px;letter-spacing:.02em}.brand{gap:10px}h1{font-size:32px}.learner-bar{flex-wrap:wrap}.learner-note{width:100%;text-align:center}.stage{grid-template-columns:1fr;overflow:auto}.visual-pane{min-height:170px;border-right:0;border-bottom:3px dashed #eadfcf}.picture-card img{max-height:155px}.stage.picture-only .picture-card img{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);max-height:none}.work-pane{min-height:300px}.topbar{grid-template-columns:92px 1fr 58px}.round-btn{font-size:14px}.success-box{grid-template-columns:1fr;height:96%;max-width:500px}.answer-img{max-height:190px}.play{min-height:0}
       .record-toolbar{grid-template-columns:70px 1fr}.record-buttons{grid-column:1/-1;justify-content:center}.record-toolbar h2{font-size:24px}.record-page{padding:10px}.record-table{font-size:13px}.record-table th,.record-table td{padding:4px 3px}.record-meta{justify-content:center;flex-wrap:wrap}.record-meta input{width:140px}
     }
     @media print{
@@ -106,6 +107,7 @@
   <main class="app">
     <div class="blob b1"></div><div class="blob b2"></div>
     <section id="home" class="screen active" aria-label="はじめのがめん">
+      <a class="hp-home" href="https://icoaplus.github.io/materials/#mat-kotoba-henshin">⌂ ホームにもどる</a>
       <div class="brand">
         <div class="brand-mark">あ</div>
         <div><h1>ことばへんしん</h1><p class="subtitle">もじを うごかして、ことばを つくろう！</p></div>
